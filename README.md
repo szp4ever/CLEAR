@@ -53,44 +53,9 @@ python -m clear train --config configs/nid.json --output runs/nid
 python -m clear train --config configs/mag.json --output runs/mag
 ```
 
-All provided configs use seed 1028. The backbone changes only the structural encoder; the contextual encoder remains a two-layer MLP. ChebNet uses two `ChebConv` layers with order 2 and symmetric Laplacian normalization.
 
-Run two validation-only smoke steps before a longer experiment:
 
-```bash
-python -m clear train --config configs/bitcoin_gat.json --output runs/smoke --smoke
-```
 
-Smoke runs save `smoke.json` and do not score the test set. For a full validation-only run, use `--validation-only`.
-
-## Sequential experiments
-
-```bash
-python -m clear queue --configs configs/bitcoin_gat.json configs/bitcoin_gcn.json configs/bitcoin_cheb.json --output runs/bitcoin_backbones
-```
-
-```bash
-python -m clear queue --configs configs/mag.json configs/nid.json configs/epinions.json configs/reddit.json configs/ppi.json --output runs/benchmarks
-```
-
-Each job runs in a separate process. The queue copies its source and configs before starting, records stdout and stderr separately, and continues to the next job after a failure. Progress is written to `state.json` and `summary.csv` in the queue directory. Output directories must be new.
-
-## Outputs
-
-Each run saves `config.json`, `protocol.json`, `runtime.json`, `source.json`, `splits.pt`, `history.jsonl`, `best.pt`, and `last.pt`. Completed test evaluation adds `result.json` and `test_predictions.npz`.
-
-To evaluate a validation-only run:
-
-```bash
-python -m clear evaluate --run runs/bitcoin_gat
-```
-
-If a test result already exists, this command returns the saved result. It does not repeat inference.
-
-## Tests
-
-```bash
-python -m pip install -e '.[dev]'
 python -m pytest -q
 ```
 
